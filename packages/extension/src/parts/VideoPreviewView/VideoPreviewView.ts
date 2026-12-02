@@ -19,6 +19,10 @@ export const view: InstanceView<VideoPreviewViewInstance, VideoPreviewComponentS
       name: 'handleVideoError',
       params: ['handleVideoError', 'event.target.error.code', 'event.target.error.message'],
     },
+    {
+      name: 'handleVideoTimeUpdate',
+      params: ['handleVideoTimeUpdate', 'event.target.currentTime'],
+    },
   ],
   getComponentState: (instance) => instance.getComponentState(),
   id: viewId,

@@ -16,6 +16,7 @@ interface VideoPreviewViewContext extends ViewContext {
 }
 
 interface SavedState {
+  readonly currentTime?: unknown
   readonly uri?: unknown
 }
 
@@ -24,6 +25,7 @@ export interface VideoPreviewViewInstance extends VirtualDomViewInstance {
   readonly handleAudioError: (code: unknown, message: unknown) => void
   readonly handleMediaReady: () => void
   readonly handleVideoError: (code: unknown, message: unknown) => void
+  readonly handleVideoTimeUpdate: (time: unknown) => void
   readonly render: () => readonly VirtualDomNode[]
   readonly saveState: () => unknown
   readonly setComponentState: (state: VideoPreviewComponentState) => void
@@ -36,12 +38,8 @@ const getSavedState = (context: ViewContext | undefined): SavedState | undefined
   return context.state
 }
 
-const getUri = (context: VideoPreviewViewContext | undefined): string => {
-  if (typeof context?.uri === 'string') {
-    return context.uri
-  }
-  const savedState = getSavedState(context)
-  return typeof savedState?.uri === 'string' ? savedState.uri : ''
+const isPlaybackTime = (time: unknown): time is number => {
+  return typeof time === 'number' && Number.isFinite(time) && time >= 0
 }
 
 type GetVideoUrl = (uri: string) => Promise<string>
@@ -81,10 +79,16 @@ const getInitialState = async (uri: string, getUrl: GetVideoUrl): Promise<VideoP
 }
 
 export const createInstanceWithGetVideoUrl = async (
-  context: ViewContext | undefined,
+  context: VideoPreviewViewContext | undefined,
   getUrl: GetVideoUrl,
 ): Promise<VideoPreviewViewInstance> => {
-  const uri = getUri(context)
+  const savedState = getSavedState(context)
+  const contextUri = context?.uri
+  const savedUri = typeof savedState?.uri === 'string' ? savedState.uri : ''
+  const uri = typeof contextUri === 'string' ? contextUri : savedUri
+  const savedTime = savedState?.currentTime
+  const initialTime = uri === savedUri && isPlaybackTime(savedTime) ? savedTime : 0
+  let currentTime = initialTime
   let state: VideoPreviewComponentState = { ...(await getInitialState(uri, getUrl)), videoErrorMessage: '' }
 
   return {
@@ -122,11 +126,17 @@ export const createInstanceWithGetVideoUrl = async (
         ready: false,
       }
     },
+    handleVideoTimeUpdate(time: unknown): void {
+      if (isPlaybackTime(time)) {
+        currentTime = time
+      }
+    },
     render(): readonly VirtualDomNode[] {
-      return render(state)
+      return render(state, initialTime)
     },
     saveState(): unknown {
       return {
+        ...(currentTime > 0 && { currentTime }),
         uri,
       }
     },

@@ -9,7 +9,7 @@ const parentNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-export const render = (state: Readonly<VideoPreviewRenderState>): readonly VirtualDomNode[] => {
-  const childDom = getChildDom(state)
+export const render = (state: Readonly<VideoPreviewRenderState>, initialTime = 0): readonly VirtualDomNode[] => {
+  const childDom = getChildDom(state, initialTime)
   return [parentNode, ...childDom]
 }
