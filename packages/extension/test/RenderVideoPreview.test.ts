@@ -4,15 +4,15 @@ import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctio
 import { render } from '../src/parts/RenderVideoPreview/RenderVideoPreview.ts'
 
 test('renders a playable video', () => {
-  expect(
-    render({
-      audioFileExtensions: ['.oga', '.ogg', '.opus', '.wav'],
-      errorMessage: '',
-      mediaType: 'video',
-      ready: false,
-      url: '/remote/workspace/video.mp4',
-    }),
-  ).toEqual([
+  const dom = render({
+    audioFileExtensions: ['.oga', '.ogg', '.opus', '.wav'],
+    errorMessage: '',
+    mediaType: 'video',
+    ready: false,
+    url: '/remote/workspace/video.mp4',
+  })
+  expect(dom[2]).toHaveProperty('onTimeUpdate', DomEventListenerFunctions.HandleVideoTimeUpdate)
+  expect(dom).toMatchObject([
     {
       childCount: 1,
       className: 'VideoPreview',

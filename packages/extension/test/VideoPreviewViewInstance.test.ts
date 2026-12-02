@@ -224,3 +224,38 @@ test('preserves the original video error when audio fallback fails', async () =>
 
   expect(instance.render()[2]).toMatchObject({ text: 'Failed to decode video: Video format error' })
 })
+
+test('restores the latest playback position when recreating the preview', async () => {
+  const instance = await createInstanceWithGetVideoUrl(createContext(), getVideoUrl)
+  instance.handleVideoTimeUpdate(3)
+  instance.handleVideoTimeUpdate(12.5)
+
+  expect(instance.render()[2]).not.toHaveProperty('currentTime')
+  expect(instance.saveState()).toEqual({ currentTime: 12.5, uri: '/workspace/video.mp4' })
+  const restored = await createInstanceWithGetVideoUrl(createContextWithoutUri(instance.saveState()), getVideoUrl)
+  expect(restored.render()[2]).toHaveProperty('currentTime', 12.5)
+  expect(restored.saveState()).toEqual(instance.saveState())
+
+  restored.handleVideoTimeUpdate(0)
+  expect(restored.saveState()).toEqual({ uri: '/workspace/video.mp4' })
+})
+
+test.each(['12.5', NaN, Infinity, -1])('ignores invalid playback position %s', async (time) => {
+  const uri = '/workspace/video.mp4'
+  const instance = await createInstanceWithGetVideoUrl(createContext({ currentTime: time, uri }), getVideoUrl)
+  expect(instance.render()[2]).not.toHaveProperty('currentTime')
+
+  instance.handleVideoTimeUpdate(2)
+  instance.handleVideoTimeUpdate(time)
+  expect(instance.saveState()).toEqual({ currentTime: 2, uri })
+})
+
+test('does not apply a playback position saved for a different file', async () => {
+  const instance = await createInstanceWithGetVideoUrl(
+    createContext({ currentTime: 4, uri: '/workspace/other.mp4' }),
+    getVideoUrl,
+  )
+
+  expect(instance.render()[2]).not.toHaveProperty('currentTime')
+  expect(instance.saveState()).toEqual({ uri: '/workspace/video.mp4' })
+})

@@ -8,7 +8,7 @@ const videoParentNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-export const getVideoVirtualDom = (url: string): readonly VirtualDomNode[] => {
+export const getVideoVirtualDom = (url: string, initialTime: number): readonly VirtualDomNode[] => {
   return [
     videoParentNode,
     {
@@ -17,7 +17,11 @@ export const getVideoVirtualDom = (url: string): readonly VirtualDomNode[] => {
       controls: true,
       onError: DomEventListenerFunctions.HandleVideoError,
       onLoadedData: DomEventListenerFunctions.HandleMediaReady,
+      // eslint-disable-next-line virtual-dom/valid-event-properties -- The renderer supports this event.
+      onTimeUpdate: DomEventListenerFunctions.HandleVideoTimeUpdate,
       src: url,
+      // Set the playback position after assigning the media source.
+      ...(initialTime > 0 && { currentTime: initialTime }),
       type: VirtualDomElements.Video,
     },
   ]
