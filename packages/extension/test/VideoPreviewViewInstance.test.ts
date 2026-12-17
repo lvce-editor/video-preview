@@ -90,17 +90,14 @@ test('falls back to audio playback for an audio-only WebM', async () => {
   })
 })
 
-test.each(['recording.oga', 'recording.ogg', 'recording.opus', 'recording.wav'])(
-  'renders %s with an audio element',
-  async (fileName) => {
-    const instance = await createInstanceWithGetVideoUrl(createContext(undefined, `/workspace/${fileName}`), getVideoUrl)
+test.each(['recording.oga', 'recording.ogg', 'recording.opus', 'recording.wav'])('renders %s with an audio element', async (fileName) => {
+  const instance = await createInstanceWithGetVideoUrl(createContext(undefined, `/workspace/${fileName}`), getVideoUrl)
 
-    expect(instance.render()[2]).toMatchObject({
-      childCount: 0,
-      type: VirtualDomElements.Audio,
-    })
-  },
-)
+  expect(instance.render()[2]).toMatchObject({
+    childCount: 0,
+    type: VirtualDomElements.Audio,
+  })
+})
 
 test('restores the video uri from saved state', async () => {
   const instance = await createInstanceWithGetVideoUrl(createContextWithoutUri({ uri: '/workspace/saved.mp4' }), getVideoUrl)
@@ -251,10 +248,7 @@ test.each(['12.5', NaN, Infinity, -1])('ignores invalid playback position %s', a
 })
 
 test('does not apply a playback position saved for a different file', async () => {
-  const instance = await createInstanceWithGetVideoUrl(
-    createContext({ currentTime: 4, uri: '/workspace/other.mp4' }),
-    getVideoUrl,
-  )
+  const instance = await createInstanceWithGetVideoUrl(createContext({ currentTime: 4, uri: '/workspace/other.mp4' }), getVideoUrl)
 
   expect(instance.render()[2]).not.toHaveProperty('currentTime')
   expect(instance.saveState()).toEqual({ uri: '/workspace/video.mp4' })

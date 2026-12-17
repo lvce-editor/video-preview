@@ -14,9 +14,7 @@ beforeEach(() => {
 test('returns a Blob URL for a custom file system URI', async () => {
   executeCommand.mockResolvedValue('blob:http://localhost/recording-id')
 
-  await expect(getVideoUrl('gpt-voice-audio:///recording.webm', readAsObjectUrl, executeCommand)).resolves.toBe(
-    'blob:http://localhost/recording-id',
-  )
+  await expect(getVideoUrl('gpt-voice-audio:///recording.webm', readAsObjectUrl, executeCommand)).resolves.toBe('blob:http://localhost/recording-id')
   expect(executeCommand).toHaveBeenCalledWith('Blob.getSrc', 'gpt-voice-audio:///recording.webm')
   expect(readAsObjectUrl).not.toHaveBeenCalled()
 })
@@ -60,21 +58,18 @@ test('returns the remote URL for an Electron file URI', async () => {
 })
 
 // eslint-disable-next-line unicorn/prefer-https -- Exercise both supported HTTP schemes.
-test.each(['http://example.com/video.mp4', 'https://example.com/video.mp4'])(
-  'returns %s without a file system existence check',
-  async (uri) => {
-    readAsObjectUrl.mockResolvedValue({
-      error: '',
-      objectUrl: 'https://example.com/video.mp4',
-      wasFound: true,
-    })
+test.each(['http://example.com/video.mp4', 'https://example.com/video.mp4'])('returns %s without a file system existence check', async (uri) => {
+  readAsObjectUrl.mockResolvedValue({
+    error: '',
+    objectUrl: 'https://example.com/video.mp4',
+    wasFound: true,
+  })
 
-    await expect(getVideoUrl(uri, readAsObjectUrl, executeCommand, exists)).resolves.toBe('https://example.com/video.mp4')
-    expect(exists).not.toHaveBeenCalled()
-    expect(executeCommand).not.toHaveBeenCalled()
-    expect(readAsObjectUrl).toHaveBeenCalledWith(uri)
-  },
-)
+  await expect(getVideoUrl(uri, readAsObjectUrl, executeCommand, exists)).resolves.toBe('https://example.com/video.mp4')
+  expect(exists).not.toHaveBeenCalled()
+  expect(executeCommand).not.toHaveBeenCalled()
+  expect(readAsObjectUrl).toHaveBeenCalledWith(uri)
+})
 
 test('throws a structured error when the video could not be resolved', async () => {
   readAsObjectUrl.mockResolvedValue({
@@ -83,9 +78,7 @@ test('throws a structured error when the video could not be resolved', async () 
     wasFound: false,
   })
 
-  await expect(
-    getVideoUrl('file:///home/simon/Downloads/missing.mp4', readAsObjectUrl, executeCommand, exists),
-  ).rejects.toMatchObject({
+  await expect(getVideoUrl('file:///home/simon/Downloads/missing.mp4', readAsObjectUrl, executeCommand, exists)).rejects.toMatchObject({
     code: 'E_NOT_FOUND',
     message: 'Video file not found',
   })

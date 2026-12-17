@@ -15,11 +15,13 @@ const assertMediaReady = async (Command, Locator, Main, VideoPreview, expect, ur
   await expect(media).toBeVisible()
   await VideoPreview.waitForMediaPreviewReady(media)
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
   const component = components.find((item) => item.moduleId === 'ExtensionView')
   if (!component) {
     throw new Error('Expected video preview component')
   }
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const state = await Command.execute('ComponentState.getState', component.uid)
   const { ready } = state
   if (ready !== true) {
