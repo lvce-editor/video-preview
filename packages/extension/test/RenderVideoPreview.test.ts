@@ -44,7 +44,7 @@ test('renders an error', () => {
       ready: false,
       url: '/remote/workspace/video.mp4',
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       childCount: 1,
       className: 'VideoPreview',
@@ -72,7 +72,7 @@ test('renders playable audio after a WebM video fallback', () => {
       ready: false,
       url: '/remote/workspace/recording.webm',
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       childCount: 1,
       className: 'VideoPreview',

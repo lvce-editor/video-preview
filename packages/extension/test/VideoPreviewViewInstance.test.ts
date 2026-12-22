@@ -40,7 +40,7 @@ test('creates a view instance from isolated view context', async () => {
 test('saves the video uri', async () => {
   const instance = await createInstanceWithGetVideoUrl(createContext(), getVideoUrl)
 
-  expect(instance.saveState()).toEqual({
+  expect(instance.saveState()).toStrictEqual({
     uri: '/workspace/video.mp4',
   })
 })
@@ -61,7 +61,7 @@ test('stores media readiness after loadeddata', async () => {
   instance.handleMediaReady()
 
   expect(instance.getComponentState().ready).toBe(true)
-  expect(instance.getComponentState().audioFileExtensions).toEqual(['.oga', '.ogg', '.opus', '.wav'])
+  expect(instance.getComponentState().audioFileExtensions).toStrictEqual(['.oga', '.ogg', '.opus', '.wav'])
 })
 
 test('clears media readiness when media loading fails', async () => {
@@ -103,7 +103,7 @@ test('restores the video uri from saved state', async () => {
   const instance = await createInstanceWithGetVideoUrl(createContextWithoutUri({ uri: '/workspace/saved.mp4' }), getVideoUrl)
 
   expect(getVideoUrl).toHaveBeenCalledWith('/workspace/saved.mp4')
-  expect(instance.saveState()).toEqual({
+  expect(instance.saveState()).toStrictEqual({
     uri: '/workspace/saved.mp4',
   })
 })
@@ -114,7 +114,7 @@ test('renders a loading error when the context is missing', async () => {
   expect(instance.render()[2]).toMatchObject({
     text: 'Failed to load video',
   })
-  expect(instance.saveState()).toEqual({
+  expect(instance.saveState()).toStrictEqual({
     uri: '',
   })
 })
@@ -128,7 +128,7 @@ test.each([
 
   const instance = await createInstanceWithGetVideoUrl(createContext(undefined, uri), missingVideoUrl)
 
-  expect(instance.render()).toEqual([
+  expect(instance.render()).toStrictEqual([
     {
       childCount: 1,
       className: 'VideoPreview',
@@ -166,7 +166,7 @@ test.each([
   expect(instance.render()[2]).toMatchObject({
     text: 'Failed to load video',
   })
-  expect(instance.saveState()).toEqual({
+  expect(instance.saveState()).toStrictEqual({
     uri: '',
   })
 })
@@ -186,7 +186,7 @@ test('prefers the context uri over saved state', async () => {
 
   expect(getVideoUrl).toHaveBeenCalledTimes(1)
   expect(getVideoUrl).toHaveBeenCalledWith('/workspace/video.mp4')
-  expect(instance.saveState()).toEqual({ uri: '/workspace/video.mp4' })
+  expect(instance.saveState()).toStrictEqual({ uri: '/workspace/video.mp4' })
   expect(instance.getComponentState().mediaType).toBe('video')
 })
 
@@ -194,7 +194,7 @@ test('does not resolve an empty uri', async () => {
   const instance = await createInstanceWithGetVideoUrl(createContext(undefined, ''), getVideoUrl)
 
   expect(getVideoUrl).not.toHaveBeenCalled()
-  expect(instance.getComponentState()).toEqual({
+  expect(instance.getComponentState()).toStrictEqual({
     audioFileExtensions: ['.oga', '.ogg', '.opus', '.wav'],
     errorMessage: 'Failed to load video',
     mediaType: 'video',
@@ -228,13 +228,13 @@ test('restores the latest playback position when recreating the preview', async 
   instance.handleVideoTimeUpdate(12.5)
 
   expect(instance.render()[2]).not.toHaveProperty('currentTime')
-  expect(instance.saveState()).toEqual({ currentTime: 12.5, uri: '/workspace/video.mp4' })
+  expect(instance.saveState()).toStrictEqual({ currentTime: 12.5, uri: '/workspace/video.mp4' })
   const restored = await createInstanceWithGetVideoUrl(createContextWithoutUri(instance.saveState()), getVideoUrl)
   expect(restored.render()[2]).toHaveProperty('currentTime', 12.5)
-  expect(restored.saveState()).toEqual(instance.saveState())
+  expect(restored.saveState()).toStrictEqual(instance.saveState())
 
   restored.handleVideoTimeUpdate(0)
-  expect(restored.saveState()).toEqual({ uri: '/workspace/video.mp4' })
+  expect(restored.saveState()).toStrictEqual({ uri: '/workspace/video.mp4' })
 })
 
 test.each(['12.5', NaN, Infinity, -1])('ignores invalid playback position %s', async (time) => {
@@ -244,12 +244,12 @@ test.each(['12.5', NaN, Infinity, -1])('ignores invalid playback position %s', a
 
   instance.handleVideoTimeUpdate(2)
   instance.handleVideoTimeUpdate(time)
-  expect(instance.saveState()).toEqual({ currentTime: 2, uri })
+  expect(instance.saveState()).toStrictEqual({ currentTime: 2, uri })
 })
 
 test('does not apply a playback position saved for a different file', async () => {
   const instance = await createInstanceWithGetVideoUrl(createContext({ currentTime: 4, uri: '/workspace/other.mp4' }), getVideoUrl)
 
   expect(instance.render()[2]).not.toHaveProperty('currentTime')
-  expect(instance.saveState()).toEqual({ uri: '/workspace/video.mp4' })
+  expect(instance.saveState()).toStrictEqual({ uri: '/workspace/video.mp4' })
 })

@@ -61,7 +61,7 @@ test('creates a registered view using the file system API', async () => {
   }
   await view.setComponentState!(instance, state)
 
-  expect(view.getComponentState!(instance)).toEqual(state)
+  expect(view.getComponentState!(instance)).toStrictEqual(state)
   expect(instance.render()[2]).toMatchObject({ text: 'Inspector error' })
 })
 
@@ -69,5 +69,5 @@ test('creates a registered view without a context', async () => {
   const instance = await view.create()
 
   expect(instance.render()[2]).toMatchObject({ text: 'Failed to load video' })
-  expect(instance.saveState()).toEqual({ uri: '' })
+  expect(instance.saveState()).toStrictEqual({ uri: '' })
 })
